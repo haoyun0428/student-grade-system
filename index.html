@@ -1,1 +1,1600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova High School - 教务总览</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
+        :root {
+            --primary: #3949AB;
+            --primary-dark: #1A237E;
+            --primary-light: #E8EAF6;
+            --accent: #2196F3;
+            --success: #00C9A7;
+            --warning: #FFB946;
+            --danger: #FF5E5E;
+            --bg: #F5F7FA;
+            --card-bg: #FFFFFF;
+            --text: #1A2340;
+            --text-dim: #7B8DB0;
+            --border: #DDE5F5;
+            --shadow: 0 2px 12px rgba(57, 73, 171, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* ════════════════════════════════════════
+           HEADER & NAVIGATION
+        ════════════════════════════════════════ */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(57, 73, 171, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-logo {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .header-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .header-subtitle {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .header-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-right: 12px;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .user-role {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        /* ════════════════════════════════════════
+           SIDEBAR NAVIGATION
+        ════════════════════════════════════════ */
+        .container {
+            display: flex;
+            min-height: calc(100vh - 64px);
+        }
+
+        .sidebar {
+            width: 200px;
+            background: linear-gradient(180deg, var(--primary) 0%, #2C3E8F 100%);
+            color: white;
+            padding: 20px 0;
+            overflow-y: auto;
+            position: fixed;
+            left: 0;
+            top: 64px;
+            height: calc(100vh - 64px);
+            z-index: 50;
+        }
+
+        .sidebar-title {
+            padding: 12px 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            opacity: 0.7;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-item {
+            margin: 0;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .sidebar-link.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-left-color: white;
+            font-weight: 600;
+        }
+
+        .sidebar-link-icon {
+            font-size: 18px;
+            width: 20px;
+        }
+
+        /* ════════════════════════════════════════
+           MAIN CONTENT
+        ════════════════════════════════════════ */
+        .main {
+            margin-left: 200px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .content {
+            padding: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ════════════════════════════════════════
+           PAGE TITLE
+        ════════════════════════════════════════ */
+        .page-header {
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .page-subtitle {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+
+        /* ════════════════════════════════════════
+           STATS GRID
+        ════════════════════════════════════════ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px rgba(57, 73, 171, 0.15);
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-dim);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-change.up {
+            color: var(--success);
+        }
+
+        .stat-change.down {
+            color: var(--danger);
+        }
+
+        .stat-change.neutral {
+            color: var(--text-dim);
+        }
+
+        .stat-icon {
+            font-size: 40px;
+            opacity: 0.15;
+        }
+
+        /* ════════════════════════════════════════
+           CHARTS SECTION
+        ════════════════════════════════════════ */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* ════════════════════════════════════════
+           DATA TABLE
+        ════════════════════════════════════════ */
+        .table-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+
+        .table-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-title {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .table-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 12px;
+            width: 200px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            white-space: nowrap;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover {
+            background: #f9fafc;
+        }
+
+        /* ════════════════════════════════════════
+           BADGES & STATUS
+        ════════════════════════════════════════ */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(0, 201, 167, 0.1);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(255, 185, 70, 0.1);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: rgba(255, 94, 94, 0.1);
+            color: var(--danger);
+        }
+
+        .badge-info {
+            background: rgba(33, 150, 243, 0.1);
+            color: var(--accent);
+        }
+
+        .grade-badge {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+            color: white;
+        }
+
+        .grade-A {
+            background: var(--success);
+        }
+
+        .grade-B {
+            background: var(--accent);
+        }
+
+        .grade-C {
+            background: var(--warning);
+        }
+
+        .grade-D {
+            background: var(--danger);
+        }
+
+        /* ════════════════════════════════════════
+           BUTTONS
+        ════════════════════════════════════════ */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            opacity: 0.9;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.9;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 11px;
+        }
+
+        /* ════════════════════════════════════════
+           MODAL
+        ════════════════════════════════════════ */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-dim);
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(57, 73, 171, 0.1);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* ════════════════════════════════════════
+           ALERT
+        ════════════════════════════════════════ */
+        .alert {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            z-index: 300;
+            animation: slideIn 0.3s ease;
+            display: none;
+        }
+
+        .alert.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-success {
+            background: rgba(0, 201, 167, 0.1);
+            color: var(--success);
+            border-left: 4px solid var(--success);
+        }
+
+        .alert-error {
+            background: rgba(255, 94, 94, 0.1);
+            color: var(--danger);
+            border-left: 4px solid var(--danger);
+        }
+
+        /* ════════════════════════════════════════
+           RESPONSIVE
+        ════════════════════════════════════════ */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+                padding: 10px 0;
+            }
+
+            .main {
+                margin-left: 60px;
+            }
+
+            .sidebar-link {
+                padding: 12px 8px;
+                justify-content: center;
+            }
+
+            .sidebar-link-icon {
+                width: auto;
+            }
+
+            .sidebar-title {
+                display: none;
+            }
+
+            .sidebar-link span:not(.sidebar-link-icon) {
+                display: none;
+            }
+
+            .stats-grid,
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <div class="header-logo">🎓</div>
+            <div>
+                <div class="header-title">Nova High School</div>
+                <div class="header-subtitle">教务管理系统 | Grade Management System</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="user-info">
+                <div class="user-avatar">👨‍💼</div>
+                <div>
+                    <div class="user-name" id="userName">管理员</div>
+                    <div class="user-role">系统管理员</div>
+                </div>
+            </div>
+            <button class="header-btn" onclick="logout()">退出</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-title">📊 功能模块</div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-item">
+                    <a class="sidebar-link active" onclick="switchPage('dashboard')">
+                        <span class="sidebar-link-icon">📈</span>
+                        <span>教务总览</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link" onclick="switchPage('entry')">
+                        <span class="sidebar-link-icon">✏️</span>
+                        <span>成绩录入</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link" onclick="switchPage('review')">
+                        <span class="sidebar-link-icon">✅</span>
+                        <span>成绩审核</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link" onclick="switchPage('analysis')">
+                        <span class="sidebar-link-icon">📊</span>
+                        <span>数据分析</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link" onclick="switchPage('report')">
+                        <span class="sidebar-link-icon">📋</span>
+                        <span>成绩报表</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-title" style="margin-top: 20px;">⚙️ 系统管理</div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-item">
+                    <a class="sidebar-link" onclick="switchPage('users')">
+                        <span class="sidebar-link-icon">👥</span>
+                        <span>用户管理</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link" onclick="switchPage('settings')">
+                        <span class="sidebar-link-icon">🔧</span>
+                        <span>系统设置</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main">
+            <div class="content">
+                <!-- Page: Dashboard -->
+                <div class="page-content active" id="dashboard">
+                    <div class="page-header">
+                        <div>
+                            <div class="page-title">教务总览</div>
+                            <div class="page-subtitle">欢迎回来！下方是本学期的教务数据概览。</div>
+                        </div>
+                        <div style="text-align: right; font-size: 13px; color: var(--text-dim);">
+                            更新时间: <span id="updateTime">2024-05-19 14:30</span>
+                        </div>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-content">
+                                <div class="stat-label">在校学生</div>
+                                <div class="stat-value">1,500</div>
+                                <div class="stat-change up">↑ 2.5% 较上学期</div>
+                            </div>
+                            <div class="stat-icon">👤</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-content">
+                                <div class="stat-label">教学班级</div>
+                                <div class="stat-value">36</div>
+                                <div class="stat-change neutral">— 无变化</div>
+                            </div>
+                            <div class="stat-icon">🏫</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-content">
+                                <div class="stat-label">本学期考试</div>
+                                <div class="stat-value">5</div>
+                                <div class="stat-change neutral">已完成 3 场</div>
+                            </div>
+                            <div class="stat-icon">📝</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-content">
+                                <div class="stat-label">待审核成绩</div>
+                                <div class="stat-value">128</div>
+                                <div class="stat-change down">↓ 12% 待审核</div>
+                            </div>
+                            <div class="stat-icon">⏳</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-content">
+                                <div class="stat-label">已生成报表</div>
+                                <div class="stat-value">320</div>
+                                <div class="stat-change up">↑ 15% 已导出</div>
+                            </div>
+                            <div class="stat-icon">📄</div>
+                        </div>
+                    </div>
+
+                    <!-- Charts -->
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <div class="chart-title">📈 班级平均分趋势（本学期）</div>
+                            <div class="chart-container">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="chart-title">📊 成绩等级分布（全校）</div>
+                            <div class="chart-container">
+                                <canvas id="gradeChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Records Table -->
+                    <div class="table-card">
+                        <div class="table-header">
+                            <div class="table-title">最近成绩录入记录</div>
+                            <div class="table-controls">
+                                <input type="text" class="search-input" placeholder="搜索学生或科目">
+                                <button class="btn btn-primary" onclick="openModal('entryModal')">➕ 新增成绩</button>
+                            </div>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>录入时间</th>
+                                        <th>科目</th>
+                                        <th>年级班级</th>
+                                        <th>学生姓名</th>
+                                        <th>成绩</th>
+                                        <th>等级</th>
+                                        <th>录入教师</th>
+                                        <th>状态</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentTable">
+                                    <tr>
+                                        <td>2024-05-19 10:30</td>
+                                        <td>数学</td>
+                                        <td>高一（1）班</td>
+                                        <td>张小明</td>
+                                        <td><strong>92</strong></td>
+                                        <td><div class="grade-badge grade-A">A</div></td>
+                                        <td>张老师</td>
+                                        <td><span class="badge badge-success">已审核</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2024-05-19 09:15</td>
+                                        <td>英语</td>
+                                        <td>高一（2）班</td>
+                                        <td>李小花</td>
+                                        <td><strong>88</strong></td>
+                                        <td><div class="grade-badge grade-B">B</div></td>
+                                        <td>李老师</td>
+                                        <td><span class="badge badge-success">已审核</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2024-05-18 16:45</td>
+                                        <td>物理</td>
+                                        <td>高一（3）班</td>
+                                        <td>王大力</td>
+                                        <td><strong>75</strong></td>
+                                        <td><div class="grade-badge grade-B">B</div></td>
+                                        <td>王老师</td>
+                                        <td><span class="badge badge-warning">待审核</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2024-05-18 14:20</td>
+                                        <td>化学</td>
+                                        <td>高一（1）班</td>
+                                        <td>陈美琴</td>
+                                        <td><strong>63</strong></td>
+                                        <td><div class="grade-badge grade-C">C</div></td>
+                                        <td>陈老师</td>
+                                        <td><span class="badge badge-success">已审核</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2024-05-18 11:00</td>
+                                        <td>语文</td>
+                                        <td>高一（2）班</td>
+                                        <td>刘志远</td>
+                                        <td><strong>55</strong></td>
+                                        <td><div class="grade-badge grade-D">D</div></td>
+                                        <td>刘老师</td>
+                                        <td><span class="badge badge-danger">未通过</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Page: Entry -->
+                <div class="page-content" id="entry">
+                    <div class="page-header">
+                        <div>
+                            <div class="page-title">✏️ 成绩录入</div>
+                            <div class="page-subtitle">录入或修改学生成绩信息</div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 400px 1fr; gap: 20px;">
+                        <div class="chart-card">
+                            <div class="chart-title">快速录入</div>
+                            <div class="modal-body">
+                                <div class="form-group">
+                                    <label class="form-label">学生姓名</label>
+                                    <input type="text" class="form-input" id="inputName" placeholder="请输入学生姓名">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">科目</label>
+                                    <select class="form-input" id="inputSubject">
+                                        <option>选择科目</option>
+                                        <option>数学</option>
+                                        <option>英语</option>
+                                        <option>语文</option>
+                                        <option>物理</option>
+                                        <option>化学</option>
+                                        <option>生物</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">班级</label>
+                                    <select class="form-input" id="inputClass">
+                                        <option>选择班级</option>
+                                        <option>高一（1）班</option>
+                                        <option>高一（2）班</option>
+                                        <option>高一（3）班</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">成绩（0-100）</label>
+                                    <input type="number" class="form-input" id="inputScore" placeholder="请输入成绩" min="0" max="100">
+                                </div>
+                                <button class="btn btn-success" style="width: 100%; margin-top: 10px;" onclick="submitGrade()">✅ 确认录入</button>
+                            </div>
+                        </div>
+
+                        <div class="table-card">
+                            <div class="table-header">
+                                <div class="table-title">已录入成绩列表</div>
+                            </div>
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>学生</th>
+                                            <th>科目</th>
+                                            <th>班级</th>
+                                            <th>成绩</th>
+                                            <th>等级</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="entryTable">
+                                        <!-- Data will be populated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Page: Review -->
+                <div class="page-content" id="review">
+                    <div class="page-header">
+                        <div>
+                            <div class="page-title">✅ 成绩审核</div>
+                            <div class="page-subtitle">审核待处理的成绩记录</div>
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-header">
+                            <div class="table-title">待审核成绩</div>
+                            <div class="table-controls">
+                                <select class="search-input" id="filterStatus">
+                                    <option>所有状态</option>
+                                    <option>待审核</option>
+                                    <option>已批准</option>
+                                    <option>已驳回</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>提交时间</th>
+                                        <th>学生</th>
+                                        <th>科目</th>
+                                        <th>成绩</th>
+                                        <th>提交人</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reviewTable">
+                                    <tr>
+                                        <td>2024-05-18 16:45</td>
+                                        <td>王大力</td>
+                                        <td>物理</td>
+                                        <td><strong>75</strong></td>
+                                        <td>王老师</td>
+                                        <td><span class="badge badge-warning">待审核</span></td>
+                                        <td>
+                                            <button class="btn btn-success btn-sm" onclick="approveGrade()">批准</button>
+                                            <button class="btn btn-danger btn-sm" onclick="rejectGrade()">驳回</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Page: Analysis -->
+                <div class="page-content" id="analysis">
+                    <div class="page-header">
+                        <div>
+                            <div class="page-title">📊 数据分析</div>
+                            <div class="page-subtitle">班级和科目成绩统计分析</div>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <div class="chart-title">班级成绩对比</div>
+                            <div class="chart-container">
+                                <canvas id="classCompareChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="chart-title">科目平均分统计</div>
+                            <div class="chart-container">
+                                <canvas id="subjectChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Page: Report -->
+                <div class="page-content" id="report">
+                    <div class="page-header">
+                        <div>
+                            <div class="page-title">📋 成绩报表</div>
+                            <div class="page-subtitle">生成和导出各类成绩报表</div>
+                        </div>
+                        <button class="btn btn-primary" onclick="exportReport()">📥 导出报表</button>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 24px;">
+                        <div class="chart-card" style="cursor: pointer;" onclick="generateReport('class')">
+                            <div style="text-align: center; padding: 20px;">
+                                <div style="font-size: 36px; margin-bottom: 10px;">📄</div>
+                                <div class="chart-title">班级成绩单</div>
+                                <div style="color: var(--text-dim); font-size: 12px; margin-top: 8px;">生成班级整体成绩报表</div>
+                            </div>
+                        </div>
+
+                        <div class="chart-card" style="cursor: pointer;" onclick="generateReport('student')">
+                            <div style="text-align: center; padding: 20px;">
+                                <div style="font-size: 36px; margin-bottom: 10px;">👥</div>
+                                <div class="chart-title">个人成绩单</div>
+                                <div style="color: var(--text-dim); font-size: 12px; margin-top: 8px;">生成学生个人成绩报表</div>
+                            </div>
+                        </div>
+
+                        <div class="chart-card" style="cursor: pointer;" onclick="generateReport('subject')">
+                            <div style="text-align: center; padding: 20px;">
+                                <div style="font-size: 36px; margin-bottom: 10px;">📚</div>
+                                <div class="chart-title">科目统计</div>
+                                <div style="color: var(--text-dim); font-size: 12px; margin-top: 8px;">生成科目成绩统计报表</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-header">
+                            <div class="table-title">已生成的报表</div>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>报表名称</th>
+                                        <th>报表类型</th>
+                                        <th>生成时间</th>
+                                        <th>生成人</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>高一（1）班5月成绩单</td>
+                                        <td><span class="badge badge-info">班级报表</span></td>
+                                        <td>2024-05-19 09:00</td>
+                                        <td>张老师</td>
+                                        <td><a href="#" style="color: var(--primary); text-decoration: none;">📥 下载</a></td>
+                                    </tr>
+                                    <tr>
+                                        <td>李小花学期成绩统计</td>
+                                        <td><span class="badge badge-info">个人报表</span></td>
+                                        <td>2024-05-18 14:30</td>
+                                        <td>李老师</td>
+                                        <td><a href="#" style="color: var(--primary); text-decoration: none;">📥 下载</a></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Page: Users -->
+                <div class="page-content" id="users">
+                    <div class="page-header">
+                        <div>
+                            <div class="page-title">👥 用户管理</div>
+                            <div class="page-subtitle">管理系统用户账号和权限</div>
+                        </div>
+                        <button class="btn btn-primary" onclick="addUser()">➕ 新增用户</button>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-header">
+                            <div class="table-title">系统用户列表</div>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>用户名</th>
+                                        <th>真实姓名</th>
+                                        <th>角色</th>
+                                        <th>部门</th>
+                                        <th>状态</th>
+                                        <th>最后登录</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>admin</td>
+                                        <td>张校长</td>
+                                        <td><span class="badge badge-info">系统管理员</span></td>
+                                        <td>校办</td>
+                                        <td><span class="badge badge-success">正常</span></td>
+                                        <td>2024-05-19 09:30</td>
+                                        <td><a href="#" style="color: var(--primary);">编辑</a></td>
+                                    </tr>
+                                    <tr>
+                                        <td>teacher01</td>
+                                        <td>李老师</td>
+                                        <td><span class="badge badge-info">教师</span></td>
+                                        <td>数学组</td>
+                                        <td><span class="badge badge-success">正常</span></td>
+                                        <td>2024-05-19 08:15</td>
+                                        <td><a href="#" style="color: var(--primary);">编辑</a></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Page: Settings -->
+                <div class="page-content" id="settings">
+                    <div class="page-header">
+                        <div>
+                            <div class="page-title">🔧 系统设置</div>
+                            <div class="page-subtitle">配置系统参数和选项</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-card" style="max-width: 600px;">
+                        <div class="chart-title">系统配置</div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label class="form-label">学校名称</label>
+                                <input type="text" class="form-input" value="Nova High School">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">当前学年</label>
+                                <input type="text" class="form-input" value="2023-2024学年">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">当前学期</label>
+                                <select class="form-input">
+                                    <option>第一学期</option>
+                                    <option selected>第二学期</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">成绩查看权限</label>
+                                <select class="form-input">
+                                    <option>仅教师可见</option>
+                                    <option selected>教师和学生可见</option>
+                                    <option>所有用户可见</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary">💾 保存设置</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert -->
+    <div class="alert" id="alert"></div>
+
+    <script>
+        // ════════════════════════════════════════
+        // DATA
+        // ════════════════════════════════════════
+        let grades = [
+            { name: '张小明', subject: '数学', class: '高一（1）班', score: 92, time: '2024-05-19 10:30', teacher: '张老师' },
+            { name: '李小花', subject: '英语', class: '高一（2）班', score: 88, time: '2024-05-19 09:15', teacher: '李老师' },
+            { name: '王大力', subject: '物理', class: '高一（3）班', score: 75, time: '2024-05-18 16:45', teacher: '王老师' },
+            { name: '陈美琴', subject: '化学', class: '高一（1）班', score: 63, time: '2024-05-18 14:20', teacher: '陈老师' },
+            { name: '刘志远', subject: '语文', class: '高一（2）班', score: 55, time: '2024-05-18 11:00', teacher: '刘老师' },
+        ];
+
+        // ════════════════════════════════════════
+        // UTILITY FUNCTIONS
+        // ════════════════════════════════════════
+        function getGradeLabel(score) {
+            if (score >= 80) return 'A';
+            if (score >= 70) return 'B';
+            if (score >= 60) return 'C';
+            return 'D';
+        }
+
+        function getGradeClass(score) {
+            if (score >= 80) return 'grade-A';
+            if (score >= 70) return 'grade-B';
+            if (score >= 60) return 'grade-C';
+            return 'grade-D';
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertEl = document.getElementById('alert');
+            alertEl.textContent = message;
+            alertEl.className = `alert ${type === 'error' ? 'alert-error' : 'alert-success'} active`;
+            setTimeout(() => {
+                alertEl.classList.remove('active');
+            }, 3000);
+        }
+
+        function switchPage(page) {
+            // Hide all pages
+            document.querySelectorAll('.page-content').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            // Show selected page
+            document.getElementById(page).classList.add('active');
+
+            // Update sidebar
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.closest('.sidebar-link').classList.add('active');
+
+            // Refresh charts if needed
+            if (page === 'analysis') {
+                setTimeout(initAnalysisCharts, 100);
+            }
+        }
+
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                alert('已退出登录');
+            }
+        }
+
+        // ════════════════════════════════════════
+        // MODAL FUNCTIONS
+        // ════════════════════════════════════════
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // ════════════════════════════════════════
+        // GRADE FUNCTIONS
+        // ════════════════════════════════════════
+        function submitGrade() {
+            const name = document.getElementById('inputName').value;
+            const subject = document.getElementById('inputSubject').value;
+            const cls = document.getElementById('inputClass').value;
+            const score = parseFloat(document.getElementById('inputScore').value);
+
+            if (!name || subject === '选择科目' || cls === '选择班级' || isNaN(score)) {
+                showAlert('请填写完整的信息', 'error');
+                return;
+            }
+
+            const newGrade = {
+                name,
+                subject,
+                class: cls,
+                score,
+                time: new Date().toLocaleString('zh-CN'),
+                teacher: '当前教师'
+            };
+
+            grades.unshift(newGrade);
+            renderEntryTable();
+            
+            // Clear form
+            document.getElementById('inputName').value = '';
+            document.getElementById('inputSubject').value = '选择科目';
+            document.getElementById('inputClass').value = '选择班级';
+            document.getElementById('inputScore').value = '';
+
+            showAlert('成绩录入成功！');
+        }
+
+        function renderEntryTable() {
+            const tbody = document.getElementById('entryTable');
+            tbody.innerHTML = grades.map((grade, idx) => `
+                <tr>
+                    <td>${grade.name}</td>
+                    <td>${grade.subject}</td>
+                    <td>${grade.class}</td>
+                    <td><strong>${grade.score}</strong></td>
+                    <td><div class="grade-badge ${getGradeClass(grade.score)}">${getGradeLabel(grade.score)}</div></td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" onclick="deleteGrade(${idx})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteGrade(idx) {
+            if (confirm('确定删除该成绩记录吗？')) {
+                grades.splice(idx, 1);
+                renderEntryTable();
+                showAlert('成绩已删除');
+            }
+        }
+
+        function approveGrade() {
+            showAlert('已批准该成绩');
+        }
+
+        function rejectGrade() {
+            showAlert('已驳回该成绩，请联系录入教师', 'error');
+        }
+
+        function generateReport(type) {
+            showAlert(`已生成${type === 'class' ? '班级' : type === 'student' ? '个人' : '科目'}报表，可在下方查看`);
+        }
+
+        function exportReport() {
+            showAlert('正在导出报表...');
+        }
+
+        function addUser() {
+            showAlert('新增用户功能开发中...');
+        }
+
+        // ════════════════════════════════════════
+        // CHARTS INITIALIZATION
+        // ════════════════════════════════════════
+        function initCharts() {
+            // Trend Chart
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['期中考试', '第2次月考', '第3次月考', '期末考试'],
+                    datasets: [
+                        {
+                            label: '高一（1）班',
+                            data: [78, 82, 85, 88],
+                            borderColor: '#2196F3',
+                            backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true,
+                            pointRadius: 6,
+                            pointBackgroundColor: '#2196F3'
+                        },
+                        {
+                            label: '高一（2）班',
+                            data: [75, 78, 80, 82],
+                            borderColor: '#00C9A7',
+                            backgroundColor: 'rgba(0, 201, 167, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true,
+                            pointRadius: 6,
+                            pointBackgroundColor: '#00C9A7'
+                        },
+                        {
+                            label: '高一（3）班',
+                            data: [72, 75, 78, 80],
+                            borderColor: '#FFB946',
+                            backgroundColor: 'rgba(255, 185, 70, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true,
+                            pointRadius: 6,
+                            pointBackgroundColor: '#FFB946'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                color: '#7B8DB0',
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            grid: {
+                                color: '#DDE5F5'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#7B8DB0',
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Grade Distribution Chart
+            const gradeCtx = document.getElementById('gradeChart').getContext('2d');
+            new Chart(gradeCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['A（80-100分）', 'B（70-79分）', 'C（60-69分）', 'D（0-59分）'],
+                    datasets: [{
+                        data: [480, 675, 270, 75],
+                        backgroundColor: [
+                            '#00C9A7',
+                            '#2196F3',
+                            '#FFB946',
+                            '#FF5E5E'
+                        ],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                font: {
+                                    size: 12
+                                },
+                                color: '#1A2340'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initAnalysisCharts() {
+            // Class Compare Chart
+            const classCtx = document.getElementById('classCompareChart');
+            if (!classCtx) return;
+
+            new Chart(classCtx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['数学', '英语', '语文', '物理', '化学'],
+                    datasets: [
+                        {
+                            label: '高一（1）班',
+                            data: [82, 78, 85, 80, 75],
+                            backgroundColor: '#2196F3'
+                        },
+                        {
+                            label: '高一（2）班',
+                            data: [78, 82, 80, 78, 80],
+                            backgroundColor: '#00C9A7'
+                        },
+                        {
+                            label: '高一（3）班',
+                            data: [75, 76, 78, 75, 78],
+                            backgroundColor: '#FFB946'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+
+            // Subject Chart
+            const subjectCtx = document.getElementById('subjectChart');
+            new Chart(subjectCtx.getContext('2d'), {
+                type: 'radar',
+                data: {
+                    labels: ['数学', '英语', '语文', '物理', '化学', '生物'],
+                    datasets: [{
+                        label: '全校平均分',
+                        data: [78, 76, 82, 75, 74, 80],
+                        borderColor: '#3949AB',
+                        backgroundColor: 'rgba(57, 73, 171, 0.1)',
+                        pointBackgroundColor: '#3949AB'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        // ════════════════════════════════════════
+        // INIT
+        // ════════════════════════════════════════
+        document.addEventListener('DOMContentLoaded', function () {
+            initCharts();
+            renderEntryTable();
+
+            // Update time
+            function updateTime() {
+                const now = new Date();
+                document.getElementById('updateTime').textContent = 
+                    now.toLocaleString('zh-CN', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+            }
+            updateTime();
+            setInterval(updateTime, 60000);
+        });
+    </script>
+</body>
+</html>
